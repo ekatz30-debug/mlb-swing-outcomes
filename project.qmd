@@ -16,6 +16,36 @@ execute:
 
 ```{=html}
 <style>
+.research-hero {
+  background: linear-gradient(135deg, #f8f9fa 0%, #edf2f7 100%);
+  border-left: 6px solid #e63946;
+  border-top: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+  margin: 1.25rem 0 1.5rem 0;
+  box-shadow: 0 4px 12px rgba(29, 53, 87, 0.07);
+}
+.research-hero-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e63946;
+  background: #fde8e8;
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  margin-bottom: 0.55rem;
+}
+.research-hero-text {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #1d3557;
+  margin: 0;
+}
 .nav-tabs {
   margin-top: 0.75rem;
   margin-bottom: 1.5rem;
@@ -290,20 +320,6 @@ h2 {
   height: auto;
   display: block;
 }
-.pitch-progress-track {
-  width: 100%;
-  height: 4px;
-  background-color: #e9ecef;
-  border-radius: 2px;
-  margin-top: 0.65rem;
-  overflow: hidden;
-}
-.pitch-progress-bar {
-  height: 100%;
-  width: 0%;
-  background-color: #e63946;
-  transition: width 0.08s linear;
-}
 .pitch-anim-caption {
   font-size: 0.8rem;
   color: #6c757d;
@@ -359,6 +375,15 @@ outcome_colors <- c(
 )
 ```
 
+::: {.research-hero}
+::: {.research-hero-badge}
+🎯 Core Research Question
+:::
+::: {.research-hero-text}
+How does a hitter's **bat swing path** (specifically their vertical attack angle) interact with pitch type to shape **launch angle** and **exit velocity**, and what swing paths consistently maximize extra-base hits and home runs?
+:::
+:::
+
 ::::::: {.panel-tabset}
 
 ## ⚾ Introduction
@@ -380,15 +405,15 @@ make_pitch_plot <- function(data, category_name, sub_text) {
       xmin = 8, xmax = 18, ymin = 20, ymax = 38,
       fill = "#e63946", alpha = 0.12, color = "#e63946", linetype = "dashed", linewidth = 0.6
     ) +
-    annotate(
-      "label",
-      x = 13, y = 29,
-      label = "Optimal Barrel Window\n(8°–18° Attack Angle)",
-      size = 3.0, fontface = "bold", color = "#1d3557", fill = "#f1faee"
-    ) +
     geom_hline(yintercept = c(10, 25), linetype = "dotted", color = "gray55") +
     geom_point(alpha = 0.72, size = 2.1) +
     geom_smooth(method = "lm", se = FALSE, color = "#1d3557", linewidth = 0.95) +
+    annotate(
+      "label",
+      x = 13, y = 43,
+      label = "Optimal Barrel Window (8°–18° Attack Angle)",
+      size = 3.1, fontface = "bold", color = "#e63946", fill = "white", alpha = 0.95, label.size = 0.35
+    ) +
     scale_color_manual(values = outcome_colors) +
     scale_x_continuous(limits = c(-15, 30), breaks = seq(-10, 30, by = 10), labels = \(x) paste0(x, "°")) +
     scale_y_continuous(limits = c(-40, 70), breaks = seq(-30, 60, by = 30), labels = \(x) paste0(x, "°")) +
@@ -450,9 +475,6 @@ html_out <- paste0(
 <img src="', uri_off, '" alt="Bat Swing Path on Offspeed Pitches" />
 </div>
 </div>
-<div class="pitch-progress-track">
-<div class="pitch-progress-bar" id="pitch-progress-fill"></div>
-</div>
 <div class="pitch-anim-caption">
 <span>Data automatically cycles pitch types every 6 seconds. Click any button above to pause on a specific pitch type.</span>
 <span><strong>Statcast 2025</strong></span>
@@ -465,8 +487,6 @@ var currentPitchIdx = 0;
 var totalPitchSlides = 3;
 var slideIntervalMs = 6000;
 var pitchTimerId = null;
-var progressTimerId = null;
-var progressStart = Date.now();
 
 function updatePitchSlide(index) {
 currentPitchIdx = index;
@@ -480,7 +500,6 @@ if (slides[i]) slides[i].classList.toggle("active", i === index);
 if (pills[i]) pills[i].classList.toggle("active", i === index);
 }
 if (label) label.textContent = names[index];
-progressStart = Date.now();
 }
 
 function nextPitchSlide() {
@@ -489,17 +508,7 @@ updatePitchSlide((currentPitchIdx + 1) % totalPitchSlides);
 
 function startCycle() {
 if (pitchTimerId) clearInterval(pitchTimerId);
-if (progressTimerId) clearInterval(progressTimerId);
-
-progressStart = Date.now();
 pitchTimerId = setInterval(nextPitchSlide, slideIntervalMs);
-
-progressTimerId = setInterval(function() {
-var elapsed = Date.now() - progressStart;
-var pct = Math.min(100, (elapsed / slideIntervalMs) * 100);
-var bar = document.getElementById("pitch-progress-fill");
-if (bar) bar.style.width = pct + "%";
-}, 60);
 }
 
 window.selectPitchSlide = function(index) {
@@ -519,14 +528,9 @@ document.addEventListener("DOMContentLoaded", startCycle);
 cat(knitr::raw_html(html_out))
 ```
 
-Modern Major League Baseball analytics has been revolutionized by Hawk-Eye optical tracking and bat-sensor Statcast data provided through **Baseball Savant**. While traditional metrics focused solely on pitch velocity and movement, newly available swing-tracking technology captures the 3D trajectory of the bat barrel through the hitting zone. **This project is specifically focused on how a hitter's bat swing path—in particular, their vertical attack angle and swing plane through the zone—shapes contact quality and dictates batted-ball outcomes.**
+Hitting a major league fastball is widely regarded as the hardest feat in professional sports: a batter has less than 150 milliseconds to decide, commit, and match a barrel traveling at 75 mph to a ball plummeting toward home plate at 95 mph. For over a century, baseball could only evaluate what the pitch did or where the ball landed. Now, cutting-edge Hawk-Eye bat-tracking data reveals the hidden physics of the collision itself. **This project investigates how a hitter's bat swing path—specifically their vertical attack angle through the hitting zone—shapes contact quality and dictates the razor-thin difference between a harmless out and a game-changing home run.**
 
 A hitter's swing path is the fundamental blueprint for ball flight. A swing path that is too steep or too flat frequently leads to rolled-over ground balls or weak pop-ups. Conversely, an optimized bat path that closely mirrors the downward approach angle of incoming pitches creates a wider window of square contact, driving balls into the line-drive and high-value "barrel" zones. In this project, I examine how bat swing path metrics interact with pitch characteristics to produce outs, singles, extra-base hits, and home runs across elite MLB batters.
-
-::: {.callout-important}
-### Core Research Question
-How does a hitter's **bat swing path** (specifically their vertical attack angle) interact with pitch type to shape **launch angle** and **exit velocity**, and what swing paths consistently maximize extra-base hits and home runs?
-:::
 
 ## 📊 Data & Variables
 
@@ -569,21 +573,21 @@ ggplot(statcast_bip, aes(x = launch_angle, y = launch_speed, color = outcome)) +
     xmin = 24, xmax = 38, ymin = 98, ymax = 119,
     fill = "#e63946", alpha = 0.12, color = "#e63946", linetype = "dashed", linewidth = 0.7
   ) +
+  geom_vline(xintercept = c(10, 25, 50), linetype = "dotted", color = "gray65") +
+  geom_point(alpha = 0.75, size = 2.0) +
   annotate(
     "label",
-    x = 31, y = 115,
-    label = "BARREL ZONE\n(98+ mph, 24°–38°)",
-    size = 3, fontface = "bold", color = "#1d3557", fill = "#f1faee", label.size = 0.3
+    x = 31, y = 118,
+    label = "BARREL ZONE (98+ mph, 24°–38°)",
+    size = 3.0, fontface = "bold", color = "#e63946", fill = "white", alpha = 0.95, label.size = 0.35
   ) +
-  geom_vline(xintercept = c(10, 25, 50), linetype = "dotted", color = "gray65") +
-  annotate("text", x = -18, y = 58, label = "Ground Balls", color = "gray45", size = 3, fontface = "italic") +
-  annotate("text", x = 17.5, y = 58, label = "Line Drives", color = "gray45", size = 3, fontface = "italic") +
-  annotate("text", x = 37.5, y = 58, label = "Fly Balls", color = "gray45", size = 3, fontface = "italic") +
-  annotate("text", x = 62, y = 58, label = "Pop-Ups", color = "gray45", size = 3, fontface = "italic") +
-  geom_point(alpha = 0.75, size = 2.0) +
+  annotate("label", x = -18, y = 56, label = "Ground Balls", color = "gray30", fill = "white", alpha = 0.92, size = 2.9, fontface = "italic", label.size = 0.2) +
+  annotate("label", x = 17.5, y = 56, label = "Line Drives", color = "gray30", fill = "white", alpha = 0.92, size = 2.9, fontface = "italic", label.size = 0.2) +
+  annotate("label", x = 37.5, y = 56, label = "Fly Balls", color = "gray30", fill = "white", alpha = 0.92, size = 2.9, fontface = "italic", label.size = 0.2) +
+  annotate("label", x = 62, y = 56, label = "Pop-Ups", color = "gray30", fill = "white", alpha = 0.92, size = 2.9, fontface = "italic", label.size = 0.2) +
   scale_color_manual(values = outcome_colors) +
   scale_x_continuous(limits = c(-45, 75), breaks = seq(-40, 70, by = 20), labels = \(x) paste0(x, "°")) +
-  scale_y_continuous(limits = c(55, 120), breaks = seq(60, 115, by = 10), labels = \(x) paste0(x, " mph")) +
+  scale_y_continuous(limits = c(52, 122), breaks = seq(60, 115, by = 10), labels = \(x) paste0(x, " mph")) +
   labs(
     title = "MLB Batted-Ball Outcomes by Launch Angle and Exit Velocity (2025 Statcast)",
     subtitle = "High exit velocity combined with a 24°–38° launch angle drives virtually all home run production",
@@ -635,28 +639,28 @@ ggplot(story_aa, aes(x = attack_angle, y = launch_speed, color = outcome)) +
     xmin = 10, xmax = 20, ymin = 55, ymax = 120,
     fill = "#e63946", alpha = 0.10, color = "#e63946", linetype = "dashed", linewidth = 0.7
   ) +
-  annotate(
-    "label",
-    x = 15, y = 116,
-    label = "OPTIMAL ATTACK WINDOW (10°–20°)\n94.5 mph Avg EV • 16%–18% Barrels • .531–.575 wOBA",
-    size = 2.9, fontface = "bold", color = "#1d3557", fill = "#f1faee", label.size = 0.3
-  ) +
   geom_vline(xintercept = 0, linetype = "dotted", color = "gray55", linewidth = 0.7) +
-  annotate("text", x = -8.5, y = 58, label = "Downward Chop (< 0°)\n0.9% HR • Grounders", color = "gray40", size = 2.9, fontface = "italic") +
-  annotate("text", x = 26.5, y = 58, label = "Too Steep (> 20°)\n85.5 mph EV • Pop-Ups", color = "gray40", size = 2.9, fontface = "italic") +
+  geom_vline(xintercept = c(5.2, 11.0), linetype = "dotdash", color = "#1d3557", alpha = 0.55) +
   geom_point(alpha = 0.72, size = 2.0) +
   geom_smooth(
     aes(group = 1),
     method = "loess", se = FALSE, span = 0.65,
     color = "#1d3557", linewidth = 1.15
   ) +
-  geom_vline(xintercept = c(5.2, 11.0), linetype = "dotdash", color = "#1d3557", alpha = 0.55) +
-  annotate("text", x = 4.7, y = 109.5, label = "Witt Jr. Avg (5.2°)", hjust = 1, size = 2.8, fontface = "bold", color = "#1d3557") +
-  annotate("text", x = 11.4, y = 109.5, label = "Judge Avg (11.0°)", hjust = 0, size = 2.8, fontface = "bold", color = "#1d3557") +
+  annotate(
+    "label",
+    x = 15, y = 117.5,
+    label = "OPTIMAL ATTACK WINDOW (10°–20°)\n94.5 mph Avg EV • 16%–18% Barrels • .531–.575 wOBA",
+    size = 2.8, fontface = "bold", color = "#e63946", fill = "white", alpha = 0.95, label.size = 0.35
+  ) +
+  annotate("label", x = -8.5, y = 57, label = "Downward Chop (< 0°)\n0.9% HR • Grounders", color = "gray30", fill = "white", alpha = 0.92, size = 2.8, fontface = "italic", label.size = 0.2) +
+  annotate("label", x = 26.5, y = 57, label = "Too Steep (> 20°)\n85.5 mph EV • Pop-Ups", color = "gray30", fill = "white", alpha = 0.92, size = 2.8, fontface = "italic", label.size = 0.2) +
+  annotate("label", x = 4.7, y = 109.5, label = "Witt Jr. Avg (5.2°)", hjust = 1, size = 2.8, fontface = "bold", color = "#1d3557", fill = "white", alpha = 0.92, label.size = 0.2) +
+  annotate("label", x = 11.4, y = 109.5, label = "Judge Avg (11.0°)", hjust = 0, size = 2.8, fontface = "bold", color = "#1d3557", fill = "white", alpha = 0.92, label.size = 0.2) +
   scale_color_manual(values = outcome_colors) +
   scale_x_continuous(breaks = seq(-15, 30, by = 5), labels = \(x) paste0(x, "°")) +
   scale_y_continuous(breaks = seq(60, 115, by = 10), labels = \(x) paste0(x, " mph")) +
-  coord_cartesian(xlim = c(-15, 32), ylim = c(55, 120)) +
+  coord_cartesian(xlim = c(-15, 32), ylim = c(54, 122)) +
   labs(
     title = "The 10°–20° Sweet Spot: Swing Attack Angle vs. Exit Velocity & Outcome",
     subtitle = "Solid navy curve tracks rolling average Exit Velocity; home runs and barrels surge inside the 10°–20° upward window",
@@ -752,17 +756,17 @@ players_2025 <- statcast_bip |>
 plot_player_2025 <- \(df, p_name) {
   ggplot(df, aes(x = game_date, y = launch_speed, color = outcome)) +
     geom_hline(yintercept = 95, linetype = "dashed", color = "#1d3557", alpha = 0.5) +
-    annotate(
-      "text",
-      x = min(df$game_date, na.rm = TRUE) + 5, y = 96.8,
-      label = "Hard-Hit Threshold (95 mph)",
-      hjust = 0, size = 3, fontface = "italic", color = "#1d3557"
-    ) +
     geom_point(aes(size = bat_speed), alpha = 0.82) +
     geom_smooth(
       aes(group = 1),
       method = "loess", se = FALSE,
       color = "#1d3557", linewidth = 0.9, linetype = "solid"
+    ) +
+    annotate(
+      "label",
+      x = min(df$game_date, na.rm = TRUE) + 5, y = 96.8,
+      label = "Hard-Hit Threshold (95 mph)",
+      hjust = 0, size = 3, fontface = "italic", color = "#1d3557", fill = "white", alpha = 0.92, label.size = 0.2
     ) +
     scale_color_manual(values = outcome_colors, drop = FALSE) +
     scale_size_continuous(range = c(1.6, 3.8), guide = "none") +
